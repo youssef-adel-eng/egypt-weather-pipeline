@@ -25,10 +25,6 @@ cursor.execute(
 )
 conn.commit()
 
-# print(data)
-# print(response.status_code)
-# print(type(data))
-# repo["name"] repo.get("language")
 
 
 cities = [
@@ -42,7 +38,7 @@ for city, lat, lon in cities:
     response = requests.get(url)
     data = response.json()
     observed_at = datetime.fromisoformat(data["current"]["time"])
-    # print(observed_at)
+
 
     cursor.execute(
     "INSERT INTO weather_clean (city, observed_at, temperature_c) VALUES (?,?, ?)",
