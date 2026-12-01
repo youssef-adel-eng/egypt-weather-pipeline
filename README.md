@@ -1,21 +1,83 @@
-# Egypt Weather Pipeline
+# Egypt Weather Pipeline 🌦️
 
-A small data pipeline that collects the current temperature for four Egyptian cities, stores it in SQL Server, cleans it, and builds a simple report.
+A Python-based ETL pipeline that collects current weather data for four Egyptian cities, stores raw API responses, validates and transforms the data, and loads clean records into Microsoft SQL Server.
 
-## How it works
+The project demonstrates fundamental Data Engineering concepts, including API integration, data validation, raw data storage, duplicate handling, error handling, and SQL reporting.
 
-1. Extract: Python calls the Open-Meteo API for Cairo, Alexandria, Aswan and Luxor.
-2. Raw table: the full API response is saved as it is in `weather_raw`.
-3. Clean table: the city, time and temperature are saved in `weather_clean`. A UNIQUE rule on city and time stops duplicate rows.
-4. Run log: every successful run is recorded in `run_log` with its status and the number of rows inserted.
-5. Report: one SQL query shows the average, highest and lowest temperature per city.
+## How It Works
 
-## Tools
+The pipeline follows an Extract, Transform, Load (ETL) workflow:
 
-Python, requests, pyodbc, SQL Server, Open-Meteo API
+1. **Extract:** Python uses the Open-Meteo API to retrieve current temperature data for Cairo, Alexandria, Aswan, and Luxor.
 
-## How to run
+2. **Raw Storage:** The complete API response for each city is stored as JSON in the `weather_raw` table, preserving the original data.
 
-1. Install the libraries: `pip install requests pyodbc`
-2. Create a database called `weather_db`, then run `schema.sql` to create the three tables.
-3. Run `Project_GitHub.py`
+3. **Data Validation:** The pipeline checks that the required weather data is available and that temperature and observation time values are valid.
+
+4. **Transform & Load:** Validated data is converted into structured records and inserted into the `weather_clean` table.
+
+5. **Duplicate Handling:** A UNIQUE constraint on city and observation time prevents duplicate records. Existing records are skipped.
+
+6. **Error Handling:** The pipeline handles API request errors, invalid responses, missing values, and database errors without necessarily stopping the entire process.
+
+7. **Run Logging:** Each completed pipeline run is recorded in `run_log`, including its status and the number of successfully inserted rows.
+
+8. **SQL Reporting:** SQL aggregation queries calculate the average, maximum, and minimum recorded temperature for each city.
+
+## Database Tables
+
+| Table | Description |
+|---|---|
+| `weather_raw` | Stores original API responses as JSON |
+| `weather_clean` | Stores validated and structured weather records |
+| `run_log` | Tracks pipeline execution status and inserted rows |
+
+## Technologies Used
+
+- Python
+- Requests
+- PyODBC
+- Microsoft SQL Server
+- SQL
+- Open-Meteo API
+- JSON
+
+## Project Structure
+
+```text
+Egypt-Weather-Pipeline/
+│
+├── Project_GitHub.py
+├── schema.sql
+└── README.md
+```
+
+## How to Run
+
+1. Install the required Python libraries:
+
+   ```bash
+   pip install requests pyodbc
+   ```
+
+2. Make sure Microsoft SQL Server and the ODBC Driver 17 for SQL Server are installed.
+
+3. Create a database named `weather_db`.
+
+4. Execute `schema.sql` to create the required database tables.
+
+5. Update the SQL Server connection string in `Project_GitHub.py` to match your local SQL Server instance.
+
+6. Run the pipeline:
+
+   ```bash
+   python Project_GitHub.py
+   ```
+
+## Data Source
+
+Weather data is provided by [Open-Meteo](https://open-meteo.com/).
+
+---
+
+**Project Goal:** To practice building an end-to-end ETL pipeline using Python and SQL Server while applying core Data Engineering principles.
