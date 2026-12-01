@@ -1,4 +1,4 @@
-# Egypt Weather Pipeline 🌦️
+# Egypt Weather Pipeline 
 
 A Python-based ETL pipeline that collects current weather data for four Egyptian cities, stores raw API responses, validates and transforms the data, and loads clean records into Microsoft SQL Server.
 
