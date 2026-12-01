@@ -4,7 +4,7 @@ import pyodbc
 import json
 from datetime import datetime
 
-# 1. Database Connection
+
 conn = pyodbc.connect(
     "DRIVER={ODBC Driver 17 for SQL Server};"
     "SERVER=localhost\\YOUSSEF;"
@@ -14,7 +14,7 @@ conn = pyodbc.connect(
 
 cursor = conn.cursor()
 
-# 2. Cities
+
 cities = [
     ("Cairo", 30.0444, 31.2357),
     ("Alexandria", 31.2001, 29.9187),
@@ -26,7 +26,7 @@ rows = 0
 failed = 0
 duplicates = 0
 
-# 3. Extract, Raw, Transform, Clean
+
 try:
     for city, lat, lon in cities:
 
@@ -38,12 +38,12 @@ try:
                 f"&timezone=Africa/Cairo"
             )
 
-            # Extract
+           
             response = requests.get(url, timeout=30)
             response.raise_for_status()
             data = response.json()
 
-            # Raw Storage
+           
             cursor.execute(
                 """
                 INSERT INTO weather_raw (city, raw_json)
@@ -54,7 +54,7 @@ try:
 
             conn.commit()
 
-            # Validate Data
+            
             current = data.get("current")
 
             if not isinstance(current, dict):
@@ -73,7 +73,6 @@ try:
 
             observed_at = datetime.fromisoformat(observed_time)
 
-            # Clean Storage
             try:
                 cursor.execute(
                     """
@@ -103,7 +102,7 @@ try:
 
             print(f"{city}: Failed - {e}")
 
-    # 4. Run Logging
+   
     status = "success" if failed == 0 else "partial_failure"
 
     cursor.execute(
