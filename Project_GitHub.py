@@ -2,11 +2,6 @@ import requests
 import pyodbc
 import json
 from datetime import datetime
-url = "https://api.open-meteo.com/v1/forecast?latitude=30.0444&longitude=31.2357&current=temperature_2m&timezone=Africa/Cairo"
-
-response = requests.get(url)
-data = response.json()
-print(data)
 
 conn = pyodbc.connect(
     "DRIVER={ODBC Driver 17 for SQL Server};"
@@ -15,13 +10,6 @@ conn = pyodbc.connect(
     "Trusted_Connection=yes;"
 )
 cursor = conn.cursor()
-print(data["current"]["temperature_2m"])
-
-cursor.execute(
-    "INSERT INTO weather_raw (city, raw_json) VALUES (?, ?)",
-    ("Cairo", json.dumps(data, ensure_ascii=False))
-)
-conn.commit()
 
 cities = [
     ("Cairo", 30.0444, 31.2357),
@@ -34,6 +22,10 @@ for city, lat, lon in cities:
     url = f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}&current=temperature_2m&timezone=Africa/Cairo"
     response = requests.get(url)
     data = response.json()
+    cursor.execute(
+        "INSERT INTO weather_raw (city, raw_json) VALUES (?, ?)",
+        (city, json.dumps(data, ensure_ascii=False))
+    )
     observed_at = datetime.fromisoformat(data["current"]["time"])
     try:
         cursor.execute(
@@ -49,5 +41,3 @@ cursor.execute(
     ("success", rows)
 )
 conn.commit()
-
-
